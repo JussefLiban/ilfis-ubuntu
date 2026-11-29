@@ -1623,9 +1623,22 @@ async function lecQuiz(w, l, c){
   // Curso sin vencimientos: el cuestionario tiene tiempo límite desde que el alumno
   // pulsa "Comenzar" (no desde que lo mira), así que primero va esta pantalla.
   if(q.requiere_inicio){
+    const plazo = q.cierre
+      ? `Puedes rendirla hasta el ${diaLima(q.cierre)} ${fmtLima(q.cierre)} a medianoche (hora de Lima).`
+      : "Puedes rendirla cuando quieras, sin fecha límite.";
     c.innerHTML = cab(w, l) + `
-      <div class="aviso">⏱ Este cuestionario tiene <b>${q.tiempo_limite_min} minutos</b> de tiempo y es de <b>un solo intento</b>. El reloj empieza cuando pulses <b>Comenzar</b>; si sales a mitad, el tiempo sigue corriendo. Puedes hacerlo cuando quieras, sin fecha límite.</div>
-      <button class="btn" id="btnComenzar" onclick="comenzarQuiz('${esc(l.quizId)}', this)">▶ Comenzar</button>`;
+      <div class="aviso err" style="line-height:1.7;">
+        <b>⚠️ Antes de entrar, lee esto</b><br>
+        Si ingresas, <b>tendrás que responder el examen en ese momento</b>: el tiempo correrá hasta agotarse.
+        <ul style="margin:8px 0 0 18px;">
+          <li>Tienes <b>${q.tiempo_limite_min} minutos</b> y <b>un solo intento</b>.</li>
+          <li>El reloj <b>no se detiene</b> aunque salgas, cierres la página o apagues el equipo.</li>
+          <li>Si sales, las respuestas marcadas se pierden.</li>
+          <li>Si el tiempo se agota sin haber enviado, <b>pierdes la evaluación</b>.</li>
+        </ul>
+      </div>
+      <div class="aviso">Ingresa solo cuando tengas el tiempo y una conexión estable. ${plazo}</div>
+      <button class="btn btn-rojo" id="btnComenzar" onclick="comenzarQuiz('${esc(l.quizId)}', this)">▶ Comenzar examen</button>`;
     window._lecQuizRecargar = () => lecQuiz(w, l, c);
     return;
   }
@@ -1747,10 +1760,9 @@ function _quizIniciarTimer(q){
   if(!el || !(q && q.tiempo_limite_min > 0) || q.segundos_restantes == null) return;
   el.style.display = "block";
   if(q.segundos_restantes <= 0){
-    el.textContent = (estructura && estructura.sin_vencimientos)
-      ? "⏱ El tiempo de este cuestionario se agotó. Escríbele a tu profesor."
-      : "⏱ El tiempo de este cuestionario se agotó. Envía lo que tengas antes del cierre.";
+    el.textContent = "⏱ El tiempo de este cuestionario se agotó y ya no se puede enviar. Escríbele a tu profesor.";
     el.style.color = "var(--rojoTxt)";
+    const b = $("btnEnviar"); if(b) b.disabled = true;
     return;
   }
   _quizDeadline = Date.now() + q.segundos_restantes * 1000;
