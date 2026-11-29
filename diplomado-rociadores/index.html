@@ -1625,7 +1625,7 @@ async function lecQuiz(w, l, c){
   if(q.requiere_inicio){
     const plazo = q.cierre
       ? `Puedes rendirla hasta el ${diaLima(q.cierre)} ${fmtLima(q.cierre)} a medianoche (hora de Lima).`
-      : "Puedes rendirla cuando quieras, sin fecha límite.";
+      : "No tiene cierre semanal: puedes rendirla en cualquier momento antes de que termine el curso.";
     c.innerHTML = cab(w, l) + `
       <div class="aviso err" style="line-height:1.7;">
         <b>⚠️ Antes de entrar, lee esto</b><br>
