@@ -1762,7 +1762,8 @@ function _quizIniciarTimer(q){
   if(q.segundos_restantes <= 0){
     el.textContent = "⏱ El tiempo de este cuestionario se agotó y ya no se puede enviar. Escríbele a tu profesor.";
     el.style.color = "var(--rojoTxt)";
-    const b = $("btnEnviar"); if(b) b.disabled = true;
+    document.querySelectorAll("#contenido .preg").forEach(p => p.remove());   // sin tiempo no se ven las preguntas
+    const b = $("btnEnviar"); if(b) b.remove();
     return;
   }
   _quizDeadline = Date.now() + q.segundos_restantes * 1000;
