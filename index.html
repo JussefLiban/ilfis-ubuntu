@@ -4642,10 +4642,20 @@ function _certEmitidoDe(cursoNombre, nombreAlumno) {
   const cn = (cursoNombre || '').trim().toLowerCase(), na = (nombreAlumno || '').trim().toLowerCase();
   return (_adminCertLista || []).find(c => (c.curso || '').trim().toLowerCase() === cn && (c.nombre || '').trim().toLowerCase() === na) || null;
 }
+// Deja elegido el instructor del curso (si el catálogo lo dice), para no emitir con el de siempre.
+function _certPreseleccionarInstructor(meta) {
+  try {
+    const c = (_certCatalogo && _certCatalogo.cursos || []).find(x => x.alias === (meta && meta.certAlias));
+    const i = c && c.instructor_id && (_certCatalogo.instructores || []).find(x => x.id === c.instructor_id);
+    const sel = document.getElementById('cert-f-instructor');
+    if (i && sel) sel.value = i.firma;
+  } catch(_) {}
+}
 async function certCargarCohorte() {
   await _certCargarCatalogo();
   _adminLlenarDiplomasCert();
   const meta = _certDiplomaMeta();
+  _certPreseleccionarInstructor(meta);
   const box = document.getElementById('cert-cohorte-lista');
   if (box) box.innerHTML = '<div class="admin-loading">Cargando resultados…</div>';
   try {
@@ -5179,6 +5189,7 @@ async function certCargarMatriculaSolo() {
   const meta = _certDiplomaMeta();
   const sel = document.getElementById('cert-matricula-uno');
   if (!meta || !meta.id || !sel) return;
+  _certPreseleccionarInstructor(meta);
   sel.innerHTML = '<option value="">Cargando…</option>';
   try {
     const r = await fetch(BACKEND + '/api/cursos/' + meta.id + '/admin/roster', { headers: { 'x-admin-key': _getAdminKey() } });

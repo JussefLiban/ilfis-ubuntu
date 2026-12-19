@@ -62,7 +62,7 @@
     {
       "nombre": "Curso Diseño y Cálculo de Sistemas de Montantes y Mangueras",
       "horas": 16,
-      "alias": "Montantes y Mangueras"
+      "alias": "Montantes y Mangueras", "instructor_id": "6"
     },
     {
       "nombre": "Curso Gestión Proyectos Norma Peruana",
